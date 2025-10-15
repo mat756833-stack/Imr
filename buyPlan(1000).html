@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plan 1 - 1000 টাকা</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #ff6ec7, #6a11cb, #ff9a00);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .container {
+      background: rgba(255,255,255,0.9);
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      width: 95%;
+      max-width: 500px;
+      text-align: center;
+      animation: floatBox 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatBox {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-8px); }
+    }
+
+    h2 { margin-bottom: 15px; color:#222; }
+    p { color:#444; font-size:16px; }
+
+    .number-box {
+      background:#111;
+      color:white;
+      padding:12px;
+      border-radius:10px;
+      margin:15px 0;
+      font-weight:600;
+      letter-spacing:1px;
+    }
+
+    input[type="file"] {
+      margin: 15px 0;
+      padding: 10px;
+      border: 2px dashed #6a11cb;
+      border-radius: 10px;
+      width: 100%;
+      cursor: pointer;
+      background: #fafafa;
+    }
+
+    button {
+      padding: 12px 25px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #6a11cb, #ff6ec7);
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      background: linear-gradient(135deg, #ff9a00, #ff6ec7);
+    }
+
+    .back-btn {
+      background:#111;
+      margin-top:20px;
+    }
+    .back-btn:hover { background:#ff6ec7; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>📦 Plan 1: 1000 টাকা</h2>
+    <p>আপনি এই প্ল্যানটি নিতে চাইলে নিচের নাম্বারে টাকা Send Money করুন।</p>
+
+    <div class="number-box">
+      📲 01404917825 <br>
+      বিকাশ / নগদ / রকেট
+    </div>
+
+    <p>💳 টাকা পাঠানোর পর স্ক্রিনশট আপলোড করুন</p>
+    <input type="file" id="screenshot">
+
+    <button onclick="submitPayment()">✅ Submit</button>
+    <br>
+    <button class="back-btn" onclick="window.location.href='oil.html'">⬅ Back</button>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
+    import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-storage.js";
+
+    // Firebase Config
+    const firebaseConfig = {
+      apiKey: "AIzaSyCCOUhkqJILjR1qmfmQAfmQ-WkeSvnIFR0",
+      authDomain: "invest-9731f.firebaseapp.com",
+      projectId: "invest-9731f",
+      storageBucket: "invest-9731f.appspot.com",
+      messagingSenderId: "1054310074316",
+      appId: "1:1054310074316:web:73a51c619d03a67c873f69",
+      measurementId: "G-XHBM842TER"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+
+    let currentUser = null;
+    onAuthStateChanged(auth, (user) => {
+      if(user){
+        currentUser = user;
+      } else {
+        window.location.href = "login.html";
+      }
+    });
+
+    window.submitPayment = async function(){
+      const fileInput = document.getElementById("screenshot");
+      if(!fileInput.files[0]) return alert("❌ স্ক্রিনশট আপলোড করুন");
+
+      if(!currentUser) return alert("Please login first");
+
+      try {
+        // Upload screenshot
+        const fileRef = ref(storage, "payments/" + currentUser.uid + "_plan1_" + Date.now());
+        await uploadBytes(fileRef, fileInput.files[0]);
+        const fileURL = await getDownloadURL(fileRef);
+
+        // Save request in Firestore
+        await setDoc(doc(db, "paymentRequests", currentUser.uid + "_plan1_" + Date.now()), {
+          uid: currentUser.uid,
+          plan: "Plan 1 - 1000 টাকা",
+          screenshot: fileURL,
+          status: "pending",
+          createdAt: serverTimestamp()
+        });
+
+        alert("✅ পেমেন্ট রিকোয়েস্ট পাঠানো হয়েছে। এডমিন অ্যাপ্রুভ করলে প্ল্যান অ্যাক্টিভ হবে।");
+      } catch(e){
+        alert("❌ Error: " + e.message);
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Invest of Salt / লবণ</title>
+<style>
+body { font-family:"Segoe UI"; margin:0; background:#f0f0f0; text-align:center; }
+.container { margin:40px auto; padding:20px; max-width:900px; }
+h2 { margin-bottom:20px; }
+.packages { display:grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap:20px; }
+.card { background:#fff; border-radius:15px; padding:20px; box-shadow:0 5px 15px rgba(0,0,0,0.1); transition:0.3s; }
+.card:hover { transform:scale(1.05); box-shadow:0 10px 25px rgba(0,0,0,0.2); }
+.card h3 { margin-bottom:10px; }
+.card p { font-size:15px; color:#444; margin-bottom:15px; }
+button { padding:10px 20px; border:none; border-radius:8px; background:#ff6ec7; color:white; cursor:pointer; transition:0.3s; }
+button:hover { transform:scale(1.05); background:#111; }
+.back-btn { margin-top:30px; padding:12px 25px; background:#111; color:white; border:none; border-radius:10px; cursor:pointer; }
+.back-btn:hover { background:#ff6ec7; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Invest of Salt / লবণ</h2>
+  <p>আমাদের অংশীদার হয়ে কাজ করুন - নিচের প্ল্যানগুলো থেকে আপনার পছন্দমতো ইনভেস্ট করুন</p>
+
+  <div class="packages">
+    <div class="card"><h3>প্ল্যান 1: 1500 টাকা</h3><p>প্রতিদিন 120 টাকা মুনাফা</p><button onclick="buyPlan(1500)">Invest Now</button></div>
+    <div class="card"><h3>প্ল্যান 2: 3000 টাকা</h3><p>প্রতিদিন 240 টাকা মুনাফা</p><button onclick="buyPlan(3000)">Invest Now</button></div>
+    <div class="card"><h3>প্ল্যান 3: 5000 টাকা</h3><p>প্রতিদিন 400 টাকা মুনাফা</p><button onclick="buyPlan(5000)">Invest Now</button></div>
+    <div class="card"><h3>প্ল্যান 4: 7000 টাকা</h3><p>প্রতিদিন 560 টাকা মুনাফা</p><button onclick="buyPlan(7000)">Invest Now</button></div>
+    <div class="card"><h3>প্ল্যান 5: 9000 টাকা</h3><p>প্রতিদিন 720 টাকা মুনাফা</p><button onclick="buyPlan(9000)">Invest Now</button></div>
+    <div class="card"><h3>প্ল্যান 6: 12000 টাকা</h3><p>প্রতিদিন 960 টাকা মুনাফা</p><button onclick="buyPlan(12000)">Invest Now</button></div>
+  </div>
+
+  <button class="back-btn" onclick="window.location.href='dashboard.html'">⬅ Back to Dashboard</button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCCOUhkqJILjR1qmfmQAfmQ-WkeSvnIFR0",
+  authDomain: "invest-9731f.firebaseapp.com",
+  projectId: "invest-9731f",
+  storageBucket: "invest-9731f.firebasestorage.app",
+  messagingSenderId: "1054310074316",
+  appId: "1:1054310074316:web:73a51c619d03a67c873f69",
+  measurementId: "G-XHBM842TER"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let currentUser = null;
+onAuthStateChanged(auth, (user) => { if(user){ currentUser = user; } else { window.location.href = "login.html"; } });
+
+window.buyPlan = async function(amount){
+  if(!currentUser) return alert("Please login first");
+  try {
+    await setDoc(doc(db, "investments", currentUser.uid + "_" + Date.now()), {
+      uid: currentUser.uid, planAmount: amount, type: "salt", createdAt: serverTimestamp()
+    });
+    alert("✅ আপনার " + amount + " টাকার Salt প্ল্যান সফলভাবে অ্যাক্টিভ হয়েছে!");
+  } catch(e){ alert("❌ Error: " + e.message); }
+}
+</script>
+</body>
+</html>
